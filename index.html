@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>黃美美 (Mei) | 應用數學與計算科學個人主頁</title>
+    <meta name="description" content="黃美美 (Mei) 的個人主頁：應用數學、科學計算、機器學習與數學視覺化作品集。">
+    <meta name="theme-color" content="#0c1614">
+    <meta property="og:title" content="黃美美 (Mei) | 應用數學與計算科學個人主頁">
+    <meta property="og:description" content="應用數學、科學計算、機器學習與數學視覺化作品集。">
+    <meta property="og:type" content="website">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%88%91%3C/text%3E%3C/svg%3E">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 引入 Google Fonts (Noto Sans TC, Noto Serif TC, Inter, JetBrains Mono) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Noto+Sans+TC:wght@400;500;700&amp;family=Noto+Serif+TC:wght@600;700&amp;display=swap" rel="stylesheet">
+    
+    <!-- 引入 KaTeX 數學公式渲染引擎 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                        serif: ['Noto Serif TC', 'Georgia', 'serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        // 淺色模式：學術論文紙張質感 + 深海軍藍與幾何青色
+                        paper: {
+                            50: '#fbfaf6',
+                            100: '#f4f1ea',
+                            200: '#e6e0d2',
+                            800: '#1e293b',
+                            900: '#0f172a',
+                        },
+                        // 深色模式：經典數學黑板深綠灰 + 粉筆白與琥珀金
+                        chalkboard: {
+                            950: '#0c1614',
+                            900: '#12211e',
+                            800: '#1b302c',
+                            700: '#27433e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 學術方格背景紋理 */
+        .math-grid-bg {
+            background-size: 32px 32px;
+            background-image: 
+                linear-gradient(to right, rgba(15, 118, 110, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(15, 118, 110, 0.06) 1px, transparent 1px);
+        }
+        .dark .math-grid-bg {
+            background-image: 
+                linear-gradient(to right, rgba(245, 158, 11, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(245, 158, 11, 0.05) 1px, transparent 1px);
+        }
+
+
+        /* 自訂滑桿樣式 */
+        input[type="range"] {
+            accent-color: #0d9488;
+        }
+        .dark input[type="range"] {
+            accent-color: #fbbf24;
+        }
+    </style>
+</head>
+<body class="bg-paper-50 text-paper-900 dark:bg-chalkboard-950 dark:text-stone-100 math-grid-bg transition-colors duration-300 antialiased selection:bg-amber-500 selection:text-slate-950">
+
+    <!-- 提示訊息框 (Toast Notification) -->
+    <div id="toast" class="fixed bottom-20 right-5 z-50 transform translate-y-10 opacity-0 pointer-events-none transition-all duration-300 bg-paper-900 dark:bg-chalkboard-800 text-stone-100 px-4 py-3 rounded-xl shadow-xl border border-paper-800 dark:border-chalkboard-700 flex items-center gap-2.5 text-sm font-medium">
+        <span class="text-teal-400 dark:text-amber-400 font-serif font-bold text-base">∴</span>
+        <span id="toast-message">操作成功！</span>
+    </div>
+
+    <!-- 頂部導覽列 -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-paper-50/85 dark:bg-chalkboard-950/85 border-b border-paper-200 dark:border-chalkboard-800">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <!-- 數學符號 Logo -->
+            <a href="#top" class="flex items-center gap-2.5 font-serif font-bold text-lg tracking-tight text-paper-900 dark:text-stone-50">
+                <span class="w-9 h-9 rounded-xl bg-teal-800 dark:bg-amber-500/20 border border-teal-700 dark:border-amber-400/50 flex items-center justify-center text-white dark:text-amber-300 font-serif text-lg shadow-xs">
+                    ∑
+                </span>
+                <span id="nav-brand">Mei · Math</span>
+            </a>
+
+            <!-- 導覽連結 (桌機版) -->
+            <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-stone-300">
+                <a href="#about" class="hover:text-teal-700 dark:hover:text-amber-300 transition-colors">研究領域</a>
+                <a href="#theorems" class="hover:text-teal-700 dark:hover:text-amber-300 transition-colors">核心模型</a>
+                <a href="#timeline" class="hover:text-teal-700 dark:hover:text-amber-300 transition-colors">學術經歷</a>
+                <a href="#projects" class="hover:text-teal-700 dark:hover:text-amber-300 transition-colors">建模與專案</a>
+                <a href="#playground" class="hover:text-teal-700 dark:hover:text-amber-300 transition-colors">幾何實驗室</a>
+                <a href="#contact" class="hover:text-teal-700 dark:hover:text-amber-300 transition-colors">聯絡方式</a>
+            </nav>
+
+            <!-- 右側功能按鈕：黑板/紙張主題切換 & 手機選單 -->
+            <div class="flex items-center gap-2">
+                <button id="theme-toggle" aria-label="切換黑板與論文紙張主題" title="切換黑板模式 / 論文紙張模式" class="px-3 py-2 rounded-xl text-xs font-medium border border-paper-200 dark:border-chalkboard-700 bg-white/80 dark:bg-chalkboard-900/80 text-slate-700 dark:text-amber-300 hover:bg-paper-100 dark:hover:bg-chalkboard-800 transition-colors flex items-center gap-1.5">
+                    <!-- 論文模式圖示 (深色時顯示) -->
+                    <span class="hidden dark:inline-flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                        <span>論文紙張</span>
+                    </span>
+                    <!-- 黑板模式圖示 (淺色時顯示) -->
+                    <span class="inline-flex dark:hidden items-center gap-1.5 text-teal-800">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                        <span>經典黑板</span>
+                    </span>
+                </button>
+
+                <!-- 手機版選單按鈕 -->
+                <button id="mobile-menu-btn" aria-label="開啟選單" class="md:hidden p-2.5 rounded-xl text-slate-600 dark:text-stone-300 hover:bg-paper-100 dark:hover:bg-chalkboard-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- 手機版下拉選單 -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-paper-200 dark:border-chalkboard-800 bg-paper-50 dark:bg-chalkboard-950 px-4 py-3 space-y-1.5">
+            <a href="#about" class="block py-2 px-3 rounded-lg text-sm font-medium hover:bg-paper-100 dark:hover:bg-chalkboard-800">研究領域</a>
+            <a href="#theorems" class="block py-2 px-3 rounded-lg text-sm font-medium hover:bg-paper-100 dark:hover:bg-chalkboard-800">核心模型</a>
+            <a href="#timeline" class="block py-2 px-3 rounded-lg text-sm font-medium hover:bg-paper-100 dark:hover:bg-chalkboard-800">學術經歷</a>
+            <a href="#projects" class="block py-2 px-3 rounded-lg text-sm font-medium hover:bg-paper-100 dark:hover:bg-chalkboard-800">建模與專案</a>
+            <a href="#playground" class="block py-2 px-3 rounded-lg text-sm font-medium hover:bg-paper-100 dark:hover:bg-chalkboard-800">幾何實驗室</a>
+            <a href="#contact" class="block py-2 px-3 rounded-lg text-sm font-medium hover:bg-paper-100 dark:hover:bg-chalkboard-800">聯絡方式</a>
+        </div>
+    </header>
+
+    <!-- 1. Hero 形象區 (含動態幾何與函數軌跡 Canvas 背景) -->
+    <section id="top" class="relative overflow-hidden border-b border-paper-200 dark:border-chalkboard-800">
+        <!-- 動態數學軌跡畫布 -->
+        <canvas id="hero-math-canvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-80"></canvas>
+        
+        <!-- 浮動數學符號裝飾 -->
+        <div class="pointer-events-none select-none font-serif text-teal-800/10 dark:text-amber-300/10">
+            <span class="absolute top-10 left-8 text-6xl sm:text-7xl">∫</span>
+            <span class="absolute bottom-12 left-1/4 text-5xl sm:text-6xl">∇</span>
+            <span class="absolute top-16 right-12 text-5xl sm:text-6xl">ℝⁿ</span>
+            <span class="absolute bottom-10 right-1/3 text-6xl sm:text-7xl">∂</span>
+        </div>
+
+        <div class="relative max-w-5xl mx-auto px-4 sm:px-6 py-16 sm:py-24 flex flex-col-reverse md:flex-row items-center justify-between gap-10">
+            <div class="flex-1 text-center md:text-left space-y-6">
+                <!-- 學術狀態徽章 -->
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-mono font-medium bg-teal-900/10 text-teal-900 dark:bg-amber-400/10 dark:text-amber-300 border border-teal-800/20 dark:border-amber-400/30">
+                    <span>∀x ∈ ℝ, ∃ beauty in structure</span>
+                </div>
+
+                <div class="space-y-3">
+                    <h1 class="font-serif text-4xl sm:text-5xl font-bold tracking-tight text-paper-900 dark:text-stone-50 leading-tight">
+                        <span>黃美美 (Mei)</span>
+                    </h1>
+                    <p class="text-lg sm:text-xl font-medium text-teal-800 dark:text-amber-300">
+                        應用數學研究者 / 演算法與數據科學家 / 數學視覺化創作者
+                    </p>
+                </div>
+
+                <!-- 核心數學座右銘 -->
+                <blockquote class="border-l-4 border-teal-700 dark:border-amber-400 pl-4 py-1 text-left max-w-xl mx-auto md:mx-0 bg-white/60 dark:bg-chalkboard-900/60 backdrop-blur-xs rounded-r-xl pr-4">
+                    <p class="font-serif italic text-slate-700 dark:text-stone-300 text-sm sm:text-base">
+                        「數學不僅是描述宇宙的語言，更是從混沌數據中提煉出秩序與洞察的藝術。」
+                    </p>
+                </blockquote>
+
+                <!-- 行動呼籲按鈕 -->
+                <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-2">
+                    <a href="#projects" class="px-6 py-3 rounded-xl bg-teal-800 hover:bg-teal-900 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-chalkboard-950 font-semibold text-sm shadow-md transition-all">
+                        探索研究與專案
+                    </a>
+                    <a href="#playground" class="px-6 py-3 rounded-xl bg-white/90 dark:bg-chalkboard-900/90 hover:bg-paper-100 dark:hover:bg-chalkboard-800 text-paper-900 dark:text-stone-200 font-medium text-sm border border-paper-200 dark:border-chalkboard-700 transition-all">
+                        互動幾何畫布
+                    </a>
+                </div>
+            </div>
+
+            <!-- 個人頭像卡片 (黃金比例框線裝飾) -->
+            <div class="relative group shrink-0">
+                <div class="w-48 h-48 sm:w-60 sm:h-60 rounded-3xl p-1.5 bg-gradient-to-tr from-teal-800 via-cyan-600 to-amber-500 dark:from-amber-500 dark:via-yellow-400 dark:to-teal-400 shadow-xl">
+                    <div class="w-full h-full rounded-[20px] bg-paper-100 dark:bg-chalkboard-900 overflow-hidden relative flex items-center justify-center">
+                        <img id="avatar-img" src="https://placehold.co/400x400/12211e/fbbf24?text=%E2%88%91+Mei" alt="個人頭像" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/400x400/0f766e/ffffff?text=Math'">
+                        
+                        
+                    </div>
+                </div>
+                <!-- 黃金比例角標 -->
+                <div class="absolute -bottom-3 -right-3 px-3 py-1 rounded-lg bg-paper-900 dark:bg-chalkboard-800 text-amber-300 font-mono text-xs border border-paper-800 dark:border-chalkboard-700 shadow-md">
+                    φ ≈ 1.61803
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 主要內容區塊 -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-16 pb-28 space-y-24">
+
+        <!-- 2. 關於我與研究興趣 (About & Research Interests) -->
+        <section id="about" class="scroll-mt-24 space-y-6">
+            <div class="flex items-baseline justify-between border-b border-paper-200 dark:border-chalkboard-800 pb-3">
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-paper-900 dark:text-stone-50">
+                    § 1. 關於我與研究興趣
+                </h2>
+                <span class="font-mono text-xs text-teal-700 dark:text-amber-400">About &amp; Research</span>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="md:col-span-2 bg-white/90 dark:bg-chalkboard-900/90 p-6 sm:p-8 rounded-2xl border border-paper-200 dark:border-chalkboard-800 shadow-xs space-y-4 leading-relaxed text-slate-700 dark:text-stone-300">
+                    <p>
+                        你好！我擁有扎實的數學理論訓練與科學計算背景，致力於將抽象的數學結構轉化為可解決真實世界問題的演算法與模型。我的研究日常圍繞著偏微分方程數值解、隨機過程建模，以及現代機器學習背後的最佳化理論。
+                    </p>
+                    <p>
+                        除了理論推導，我也熱衷於透過網頁互動技術（HTML5 Canvas / WebGL）將高維度幾何與動態系統視覺化，讓複雜的數學定理變得直覺、可觸碰且充滿美感。
+                    </p>
+
+                    <!-- 研究領域標籤 -->
+                    <div class="pt-3 space-y-2.5">
+                        <h3 class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-stone-400">核心研究領域 (Research Interests)</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1.5 rounded-lg text-xs font-medium bg-teal-50 dark:bg-chalkboard-800 text-teal-900 dark:text-amber-300 border border-teal-200 dark:border-chalkboard-700">偏微分方程 (PDEs)</span>
+                            <span class="px-3 py-1.5 rounded-lg text-xs font-medium bg-teal-50 dark:bg-chalkboard-800 text-teal-900 dark:text-amber-300 border border-teal-200 dark:border-chalkboard-700">機率論與隨機過程 (Stochastic Processes)</span>
+                            <span class="px-3 py-1.5 rounded-lg text-xs font-medium bg-teal-50 dark:bg-chalkboard-800 text-teal-900 dark:text-amber-300 border border-teal-200 dark:border-chalkboard-700">凸最佳化理論 (Convex Optimization)</span>
+                            <span class="px-3 py-1.5 rounded-lg text-xs font-medium bg-teal-50 dark:bg-chalkboard-800 text-teal-900 dark:text-amber-300 border border-teal-200 dark:border-chalkboard-700">微分幾何 (Differential Geometry)</span>
+                            <span class="px-3 py-1.5 rounded-lg text-xs font-medium bg-teal-50 dark:bg-chalkboard-800 text-teal-900 dark:text-amber-300 border border-teal-200 dark:border-chalkboard-700">科學計算與數值分析</span>
+                            <span class="px-3 py-1.5 rounded-lg text-xs font-medium bg-teal-50 dark:bg-chalkboard-800 text-teal-900 dark:text-amber-300 border border-teal-200 dark:border-chalkboard-700">機器學習數學基礎</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 計算與分析工具箱 -->
+                <div class="bg-white/90 dark:bg-chalkboard-900/90 p-6 sm:p-8 rounded-2xl border border-paper-200 dark:border-chalkboard-800 shadow-xs space-y-5">
+                    <h3 class="font-serif font-bold text-lg text-paper-900 dark:text-stone-100 border-b border-paper-200 dark:border-chalkboard-800 pb-2">
+                        計算與程式堆疊
+                    </h3>
+                    <div class="space-y-3 text-sm">
+                        <div>
+                            <span class="text-xs font-mono text-teal-700 dark:text-amber-400">符號與數值計算</span>
+                            <p class="text-slate-700 dark:text-stone-300 mt-0.5">Python (NumPy, SciPy, SymPy), MATLAB, Julia</p>
+                        </div>
+                        <div>
+                            <span class="text-xs font-mono text-teal-700 dark:text-amber-400">機器學習與資料科學</span>
+                            <p class="text-slate-700 dark:text-stone-300 mt-0.5">PyTorch, JAX, Scikit-learn, Pandas</p>
+                        </div>
+                        <div>
+                            <span class="text-xs font-mono text-teal-700 dark:text-amber-400">學術排版與視覺化</span>
+                            <p class="text-slate-700 dark:text-stone-300 mt-0.5">LaTeX / TikZ, Manim, HTML5 Canvas, D3.js</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 代表性數學模型與 LaTeX 即時渲染器 -->
+        <section id="theorems" class="scroll-mt-24 space-y-6">
+            <div class="flex items-baseline justify-between border-b border-paper-200 dark:border-chalkboard-800 pb-3">
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-paper-900 dark:text-stone-50">
+                    § 2. 核心數學模型與定理亮點
+                </h2>
+                <span class="font-mono text-xs text-teal-700 dark:text-amber-400">KaTeX Enabled</span>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- 定理卡片 1：宏觀交通流偏微分方程 -->
+                <div class="bg-white/90 dark:bg-chalkboard-900/90 p-6 rounded-2xl border border-paper-200 dark:border-chalkboard-800 shadow-xs space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="px-2.5 py-1 rounded-md text-xs font-mono bg-teal-900/10 dark:bg-amber-400/10 text-teal-800 dark:text-amber-300">Model 01 · 雙曲守恆律</span>
+                        <span class="text-xs font-mono text-slate-400">LWR Traffic Flow</span>
+                    </div>
+                    <h3 class="font-serif font-bold text-lg text-paper-900 dark:text-stone-100">
+                        宏觀車流連續性方程 (LWR Model)
+                    </h3>
+                    <div id="formula-card-1" class="py-4 px-3 rounded-xl bg-paper-100/80 dark:bg-chalkboard-950/90 border border-paper-200 dark:border-chalkboard-800 text-center overflow-x-auto text-paper-900 dark:text-stone-100">
+                        <span><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mrow><mi mathvariant="normal">∂</mi><mi>ρ</mi><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><mrow><mi mathvariant="normal">∂</mi><mi>t</mi></mrow></mfrac><mo>+</mo><mfrac><mrow><mi mathvariant="normal">∂</mi><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>t</mi><mo stretchy="false">)</mo> <mi>v</mi><mo stretchy="false">(</mo><mi>ρ</mi><mo stretchy="false">)</mo><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow><mrow><mi mathvariant="normal">∂</mi><mi>x</mi></mrow></mfrac><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\frac{\partial \rho(x,t)}{\partial t} + \frac{\partial \big(\rho(x,t)\, v(\rho)\big)}{\partial x} = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 2.113em; vertical-align: -0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 1.427em;"><span class="" style="top: -2.314em;"><span class="pstrut" style="height: 3em;"></span><span class="mord"><span class="mord" style="margin-right: 0.0556em;">∂</span><span class="mord mathnormal">t</span></span></span><span class="" style="top: -3.23em;"><span class="pstrut" style="height: 3em;"></span><span class="frac-line" style="border-bottom-width: 0.04em;"></span></span><span class="" style="top: -3.677em;"><span class="pstrut" style="height: 3em;"></span><span class="mord"><span class="mord" style="margin-right: 0.0556em;">∂</span><span class="mord mathnormal">ρ</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal">t</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.686em;"><span class=""></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 2.276em; vertical-align: -0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 1.59em;"><span class="" style="top: -2.314em;"><span class="pstrut" style="height: 3em;"></span><span class="mord"><span class="mord" style="margin-right: 0.0556em;">∂</span><span class="mord mathnormal">x</span></span></span><span class="" style="top: -3.23em;"><span class="pstrut" style="height: 3em;"></span><span class="frac-line" style="border-bottom-width: 0.04em;"></span></span><span class="" style="top: -3.74em;"><span class="pstrut" style="height: 3em;"></span><span class="mord"><span class="mord" style="margin-right: 0.0556em;">∂</span><span class="mord"><span class="delimsizing size1">(</span></span><span class="mord mathnormal">ρ</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal">t</span><span class="mclose">)</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal" style="margin-right: 0.0359em;">v</span><span class="mopen">(</span><span class="mord mathnormal">ρ</span><span class="mclose">)</span><span class="mord"><span class="delimsizing size1">)</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.686em;"><span class=""></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.6444em;"></span><span class="mord">0</span></span></span></span></span></span>
+                    </div>
+                    <p class="text-sm text-slate-600 dark:text-stone-300 leading-relaxed">
+                        透過車流密度 <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\rho(x,t)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mord mathnormal">ρ</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal">t</span><span class="mclose">)</span></span></span></span></span> 與平均車速 <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo stretchy="false">(</mo><mi>ρ</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">v(\rho)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mord mathnormal" style="margin-right: 0.0359em;">v</span><span class="mopen">(</span><span class="mord mathnormal">ρ</span><span class="mclose">)</span></span></span></span></span> 建立守恆律偏微分方程，結合電腦視覺即時偵測數據，預測路口壅塞波（Shockwave）的傳遞與消散。
+                    </p>
+                </div>
+
+                <!-- 定理卡片 2：隨機最佳化與變分推論 -->
+                <div class="bg-white/90 dark:bg-chalkboard-900/90 p-6 rounded-2xl border border-paper-200 dark:border-chalkboard-800 shadow-xs space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="px-2.5 py-1 rounded-md text-xs font-mono bg-teal-900/10 dark:bg-amber-400/10 text-teal-800 dark:text-amber-300">Model 02 · 資訊幾何與推論</span>
+                        <span class="text-xs font-mono text-slate-400">Variational Inference</span>
+                    </div>
+                    <h3 class="font-serif font-bold text-lg text-paper-900 dark:text-stone-100">
+                        證據下界與 KL 散度分解 (ELBO)
+                    </h3>
+                    <div id="formula-card-2" class="py-4 px-3 rounded-xl bg-paper-100/80 dark:bg-chalkboard-950/90 border border-paper-200 dark:border-chalkboard-800 text-center overflow-x-auto text-paper-900 dark:text-stone-100">
+                        <span><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>log</mi><mo>⁡</mo><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">E</mi><mrow><mi>q</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo></mrow></msub> ⁣<mrow><mo fence="true">[</mo><mi>log</mi><mo>⁡</mo><mfrac><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>z</mi><mo stretchy="false">)</mo></mrow><mrow><mi>q</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo></mrow></mfrac><mo fence="true">]</mo></mrow><mo>+</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><mi>q</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo> <mi mathvariant="normal">∥</mi> <mi>p</mi><mo stretchy="false">(</mo><mi>z</mi><mi mathvariant="normal">∣</mi><mi>x</mi><mo stretchy="false">)</mo><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow><annotation encoding="application/x-tex">\log p(x) = \mathbb{E}_{q(z)}\!\left[\log \frac{p(x,z)}{q(z)}\right] + D_{\mathrm{KL}}\big(q(z)\,\|\,p(z|x)\big)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mop">lo<span style="margin-right: 0.0139em;">g</span></span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 2.4em; vertical-align: -0.95em;"></span><span class="mord"><span class="mord mathbb">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3448em;"><span class="" style="top: -2.5198em; margin-left: 0em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right: 0.0359em;">q</span><span class="mopen mtight">(</span><span class="mord mathnormal mtight" style="margin-right: 0.044em;">z</span><span class="mclose mtight">)</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.3552em;"><span class=""></span></span></span></span></span></span><span class="mspace" style="margin-right: -0.1667em;"></span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top: 0em;"><span class="delimsizing size3">[</span></span><span class="mop">lo<span style="margin-right: 0.0139em;">g</span></span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 1.427em;"><span class="" style="top: -2.314em;"><span class="pstrut" style="height: 3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right: 0.0359em;">q</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right: 0.044em;">z</span><span class="mclose">)</span></span></span><span class="" style="top: -3.23em;"><span class="pstrut" style="height: 3em;"></span><span class="frac-line" style="border-bottom-width: 0.04em;"></span></span><span class="" style="top: -3.677em;"><span class="pstrut" style="height: 3em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal" style="margin-right: 0.044em;">z</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.936em;"><span class=""></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top: 0em;"><span class="delimsizing size3">]</span></span></span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 1.2em; vertical-align: -0.35em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right: 0.0278em;">D</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 0.3283em;"><span class="" style="top: -2.55em; margin-left: -0.0278em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">KL</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.15em;"><span class=""></span></span></span></span></span></span><span class="mord"><span class="delimsizing size1">(</span></span><span class="mord mathnormal" style="margin-right: 0.0359em;">q</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right: 0.044em;">z</span><span class="mclose">)</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord">∥</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right: 0.044em;">z</span><span class="mord">∣</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mord"><span class="delimsizing size1">)</span></span></span></span></span></span></span>
+                    </div>
+                    <p class="text-sm text-slate-600 dark:text-stone-300 leading-relaxed">
+                        利用非負的 Kullback-Leibler 散度將高維不可解的後驗機率推論轉化為函數空間上的變分最佳化問題，是現代生成模型的核心基石。
+                    </p>
+                </div>
+            </div>
+
+            <!-- 即時 LaTeX 公式編輯預覽小工具 -->
+            <div class="bg-white/90 dark:bg-chalkboard-900/90 p-6 rounded-2xl border border-paper-200 dark:border-chalkboard-800 shadow-xs space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 class="font-serif font-bold text-base text-paper-900 dark:text-stone-100 flex items-center gap-2">
+                            <span class="text-teal-700 dark:text-amber-400 font-mono">TeX</span>
+                            <span>即時 LaTeX 公式渲染測試器</span>
+                        </h3>
+                        <p class="text-xs text-slate-500 dark:text-stone-400">輸入任意 LaTeX 語法（例如：歐拉恆等式、高斯積分或傅立葉轉換），即時預覽渲染結果</p>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="setLatexPreset('e^{i\\pi} + 1 = 0')" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-paper-100 dark:bg-chalkboard-800 hover:bg-teal-100 dark:hover:bg-chalkboard-700 transition-colors">歐拉恆等式</button>
+                        <button type="button" onclick="setLatexPreset('\\int_{-\\infty}^{\\infty} e^{-x^2}\\,dx = \\sqrt{\\pi}')" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-paper-100 dark:bg-chalkboard-800 hover:bg-teal-100 dark:hover:bg-chalkboard-700 transition-colors">高斯積分</button>
+                        <button type="button" onclick="setLatexPreset('\\nabla \\times \\mathbf{E} = -\\frac{\\partial \\mathbf{B}}{\\partial t}')" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-paper-100 dark:bg-chalkboard-800 hover:bg-teal-100 dark:hover:bg-chalkboard-700 transition-colors">馬克士威方程</button>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-4 items-stretch">
+                    <textarea id="latex-input" rows="2" class="w-full p-3 rounded-xl font-mono text-sm bg-paper-50 dark:bg-chalkboard-950 border border-paper-200 dark:border-chalkboard-700 text-paper-900 dark:text-amber-200 focus:outline-none focus:ring-2 focus:ring-teal-600 dark:focus:ring-amber-400" placeholder="輸入 LaTeX 公式...">e^{i\pi} + 1 = 0</textarea>
+                    <div id="latex-preview" class="p-4 rounded-xl bg-paper-100 dark:bg-chalkboard-950 border border-paper-200 dark:border-chalkboard-800 flex items-center justify-center min-h-[76px] overflow-x-auto text-lg"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>e</mi><mrow><mi>i</mi><mi>π</mi></mrow></msup><mo>+</mo><mn>1</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">e^{i\pi} + 1 = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.958em; vertical-align: -0.0833em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.8747em;"><span class="" style="top: -3.113em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right: 0.0359em;">iπ</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.6444em;"></span><span class="mord">0</span></span></span></span></span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. 學術經歷與學歷 (Education & Academic Timeline) -->
+        <section id="timeline" class="scroll-mt-24 space-y-6">
+            <div class="flex items-baseline justify-between border-b border-paper-200 dark:border-chalkboard-800 pb-3">
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-paper-900 dark:text-stone-50">
+                    § 3. 學術經歷與學歷
+                </h2>
+                <span class="font-mono text-xs text-teal-700 dark:text-amber-400">Timeline</span>
+            </div>
+
+            <div class="relative pl-6 sm:pl-8 border-l-2 border-teal-700/40 dark:border-amber-400/40 space-y-8">
+                <!-- 時間軸節點 1 -->
+                <div class="relative bg-white/90 dark:bg-chalkboard-900/90 p-6 rounded-2xl border border-paper-200 dark:border-chalkboard-800 shadow-xs">
+                    <span class="absolute -left-[33px] sm:-left-[41px] top-6 w-4 h-4 rounded-full bg-teal-700 dark:bg-amber-400 ring-4 ring-paper-50 dark:ring-chalkboard-950"></span>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2">
+                        <h3 class="font-serif font-bold text-lg text-paper-900 dark:text-stone-100">應用數學與科學計算研究計畫</h3>
+                        <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-teal-50 dark:bg-chalkboard-800 text-teal-800 dark:text-amber-300 w-fit">2024 – Present</span>
+                    </div>
+                    <p class="text-sm font-medium text-teal-800 dark:text-amber-300/90 mb-2">研究助理 / 演算法開發者</p>
+                    <p class="text-sm text-slate-600 dark:text-stone-300 leading-relaxed">
+                        負責智慧交通影像辨識與車流動態建模，整合深度學習物件追蹤與偏微分方程邊界條件估計，提升尖峰時段車流預測準確度。
+                    </p>
+                </div>
+
+                <!-- 時間軸節點 2 -->
+                <div class="relative bg-white/90 dark:bg-chalkboard-900/90 p-6 rounded-2xl border border-paper-200 dark:border-chalkboard-800 shadow-xs">
+                    <span class="absolute -left-[33px] sm:-left-[41px] top-6 w-4 h-4 rounded-full bg-teal-700/60 dark:bg-amber-400/60 ring-4 ring-paper-50 dark:ring-chalkboard-950"></span>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2">
+                        <h3 class="font-serif font-bold text-lg text-paper-900 dark:text-stone-100">數學系 / 應用數學所</h3>
+                        <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-paper-100 dark:bg-chalkboard-800 text-slate-700 dark:text-stone-300 w-fit">2020 – 2024</span>
+                    </div>
+                    <p class="text-sm font-medium text-teal-800 dark:text-amber-300/90 mb-2">理學士 / 碩士訓練 · 主修分析學與數值方法</p>
+                    <p class="text-sm text-slate-600 dark:text-stone-300 leading-relaxed">
+                        修習高等微積分、線性代數、實變函數論、微分幾何與數值偏微分方程，並擔任微積分與線性代數課程助教（TA），設計互動式幾何教學範例。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. 專案與研究作品 (Projects & Publications) -->
+        <section id="projects" class="scroll-mt-24 space-y-6">
+            <div class="flex items-baseline justify-between border-b border-paper-200 dark:border-chalkboard-800 pb-3">
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-paper-900 dark:text-stone-50">
+                    § 4. 數學建模與開源專案
+                </h2>
+                <span class="font-mono text-xs text-teal-700 dark:text-amber-400">Projects &amp; Code</span>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- 專案 1：Traffic AI Demo -->
+                <article class="group bg-white/90 dark:bg-chalkboard-900/90 rounded-2xl border border-paper-200 dark:border-chalkboard-800 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col">
+                    <div class="h-36 bg-gradient-to-br from-teal-900 to-cyan-800 dark:from-chalkboard-800 dark:to-teal-950 p-5 flex flex-col justify-between border-b border-paper-200 dark:border-chalkboard-700">
+                        <span class="font-mono text-xs text-amber-300">∂ρ/∂t + ∂q/∂x = 0</span>
+                        <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-black/30 text-white w-fit">交通流建模 × AI</span>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                        <div class="space-y-2">
+                            <h3 class="font-serif font-bold text-lg text-paper-900 dark:text-stone-100 group-hover:text-teal-700 dark:group-hover:text-amber-300 transition-colors">
+                                Traffic AI Demo 智慧交通流模擬
+                            </h3>
+                            <p class="text-sm text-slate-600 dark:text-stone-300 leading-relaxed">
+                                結合電腦視覺車流偵測與宏觀交通流數學模型，即時視覺化路口車流密度、速度場變化與號誌週期最佳化分析。
+                            </p>
+                        </div>
+                        <div class="space-y-3 pt-2">
+                            <div class="flex flex-wrap gap-1.5 font-mono text-xs">
+                                <span class="px-2 py-0.5 rounded bg-paper-100 dark:bg-chalkboard-800 text-slate-700 dark:text-stone-300">PDE Modeling</span>
+                                <span class="px-2 py-0.5 rounded bg-paper-100 dark:bg-chalkboard-800 text-slate-700 dark:text-stone-300">Computer Vision</span>
+                            </div>
+                            <div class="flex items-center gap-4 pt-2 border-t border-paper-200 dark:border-chalkboard-800 text-xs font-mono font-medium">
+                                <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="text-teal-800 dark:text-amber-300 hover:underline">Live Demo ↗</a>
+                                <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="text-slate-500 hover:text-paper-900 dark:hover:text-white">GitHub Source</a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 專案 2：微分幾何與曲面視覺化 -->
+                <article class="group bg-white/90 dark:bg-chalkboard-900/90 rounded-2xl border border-paper-200 dark:border-chalkboard-800 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col">
+                    <div class="h-36 bg-gradient-to-br from-slate-800 to-indigo-950 dark:from-chalkboard-800 dark:to-indigo-950/80 p-5 flex flex-col justify-between border-b border-paper-200 dark:border-chalkboard-700">
+                        <span class="font-mono text-xs text-cyan-300">K = (LN - M²) / (EG - F²)</span>
+                        <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-black/30 text-white w-fit">微分幾何視覺化</span>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                        <div class="space-y-2">
+                            <h3 class="font-serif font-bold text-lg text-paper-900 dark:text-stone-100 group-hover:text-teal-700 dark:group-hover:text-amber-300 transition-colors">
+                                參數曲面與高斯曲率互動探索器
+                            </h3>
+                            <p class="text-sm text-slate-600 dark:text-stone-300 leading-relaxed">
+                                在瀏覽器中即時繪製莫比烏斯帶、克萊因瓶與極小曲面（Minimal Surfaces），並以色彩映射呈現第一與第二基本形式曲率。
+                            </p>
+                        </div>
+                        <div class="space-y-3 pt-2">
+                            <div class="flex flex-wrap gap-1.5 font-mono text-xs">
+                                <span class="px-2 py-0.5 rounded bg-paper-100 dark:bg-chalkboard-800 text-slate-700 dark:text-stone-300">Differential Geometry</span>
+                                <span class="px-2 py-0.5 rounded bg-paper-100 dark:bg-chalkboard-800 text-slate-700 dark:text-stone-300">WebGL</span>
+                            </div>
+                            <div class="flex items-center gap-4 pt-2 border-t border-paper-200 dark:border-chalkboard-800 text-xs font-mono font-medium">
+                                <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="text-teal-800 dark:text-amber-300 hover:underline">Live Demo ↗</a>
+                                <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="text-slate-500 hover:text-paper-900 dark:hover:text-white">GitHub Source</a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 專案 3：蒙地卡羅與隨機過程模擬 -->
+                <article class="group bg-white/90 dark:bg-chalkboard-900/90 rounded-2xl border border-paper-200 dark:border-chalkboard-800 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col">
+                    <div class="h-36 bg-gradient-to-br from-amber-700 to-stone-900 dark:from-chalkboard-800 dark:to-amber-950/80 p-5 flex flex-col justify-between border-b border-paper-200 dark:border-chalkboard-700">
+                        <span class="font-mono text-xs text-amber-200">dXₜ = μXₜdt + σXₜdWₜ</span>
+                        <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-black/30 text-white w-fit">隨機微積分模擬</span>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                        <div class="space-y-2">
+                            <h3 class="font-serif font-bold text-lg text-paper-900 dark:text-stone-100 group-hover:text-teal-700 dark:group-hover:text-amber-300 transition-colors">
+                                布朗運動與伊藤積分數值實驗室
+                            </h3>
+                            <p class="text-sm text-slate-600 dark:text-stone-300 leading-relaxed">
+                                使用 Euler-Maruyama 方法模擬多維幾何布朗運動軌跡，視覺化展示伊藤引理（Itô's Lemma）與大數法則的收斂行為。
+                            </p>
+                        </div>
+                        <div class="space-y-3 pt-2">
+                            <div class="flex flex-wrap gap-1.5 font-mono text-xs">
+                                <span class="px-2 py-0.5 rounded bg-paper-100 dark:bg-chalkboard-800 text-slate-700 dark:text-stone-300">Stochastic Calculus</span>
+                                <span class="px-2 py-0.5 rounded bg-paper-100 dark:bg-chalkboard-800 text-slate-700 dark:text-stone-300">Python / JS</span>
+                            </div>
+                            <div class="flex items-center gap-4 pt-2 border-t border-paper-200 dark:border-chalkboard-800 text-xs font-mono font-medium">
+                                <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="text-teal-800 dark:text-amber-300 hover:underline">Live Demo ↗</a>
+                                <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="text-slate-500 hover:text-paper-900 dark:hover:text-white">GitHub Source</a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- 6. 互動數學小彩蛋：利薩如曲線 (Lissajous Curve) 參數實驗室 -->
+        <section id="playground" class="scroll-mt-24 space-y-6">
+            <div class="flex items-baseline justify-between border-b border-paper-200 dark:border-chalkboard-800 pb-3">
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-paper-900 dark:text-stone-50">
+                    § 5. 互動幾何實驗室：利薩如曲線 (Lissajous Curve)
+                </h2>
+                <span class="font-mono text-xs text-teal-700 dark:text-amber-400">Interactive Widget</span>
+            </div>
+
+            <div class="bg-white/95 dark:bg-chalkboard-900/95 rounded-2xl border border-paper-200 dark:border-chalkboard-800 p-6 sm:p-8 shadow-xs grid md:grid-cols-5 gap-8 items-center">
+                <!-- 左側動態畫布 -->
+                <div class="md:col-span-3 aspect-square max-h-[340px] w-full mx-auto rounded-2xl bg-paper-100 dark:bg-chalkboard-950 border border-paper-200 dark:border-chalkboard-800 relative overflow-hidden flex items-center justify-center">
+                    <canvas id="lissajous-canvas" class="w-full h-full block"></canvas>
+                    <div class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-white/80 dark:bg-chalkboard-900/80 backdrop-blur-xs font-mono text-xs text-slate-700 dark:text-amber-300 border border-paper-200 dark:border-chalkboard-700">
+                        x = sin(at + δ), y = sin(bt)
+                    </div>
+                </div>
+
+                <!-- 右側參數控制器 -->
+                <div class="md:col-span-2 space-y-5">
+                    <div class="space-y-1">
+                        <h3 class="font-serif font-bold text-lg text-paper-900 dark:text-stone-100">簡諧振動合成參數</h3>
+                        <p class="text-xs text-slate-500 dark:text-stone-400 leading-relaxed">
+                            當頻率比 <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>:</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a : b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.4306em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span></span> 為有理數時，曲線將形成封閉的古典幾何結；調整相位差 <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi></mrow><annotation encoding="application/x-tex">\delta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6944em;"></span><span class="mord mathnormal" style="margin-right: 0.0379em;">δ</span></span></span></span></span> 可觀察三維圓柱投影的旋轉效果。
+                        </p>
+                    </div>
+
+                    <!-- 參數 a -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between font-mono text-xs">
+                            <label for="param-a" class="text-slate-700 dark:text-stone-300">水平頻率 <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span></span></label>
+                            <span id="val-a" class="font-bold text-teal-800 dark:text-amber-300">3</span>
+                        </div>
+                        <input id="param-a" type="range" min="1" max="12" step="1" value="3" class="w-full cursor-pointer">
+                    </div>
+
+                    <!-- 參數 b -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between font-mono text-xs">
+                            <label for="param-b" class="text-slate-700 dark:text-stone-300">垂直頻率 <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span></span></label>
+                            <span id="val-b" class="font-bold text-teal-800 dark:text-amber-300">4</span>
+                        </div>
+                        <input id="param-b" type="range" min="1" max="12" step="1" value="4" class="w-full cursor-pointer">
+                    </div>
+
+                    <!-- 相位差 δ -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between font-mono text-xs">
+                            <label for="param-delta" class="text-slate-700 dark:text-stone-300">相位差 <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi></mrow><annotation encoding="application/x-tex">\delta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6944em;"></span><span class="mord mathnormal" style="margin-right: 0.0379em;">δ</span></span></span></span></span> (rad)</label>
+                            <span id="val-delta" class="font-bold text-teal-800 dark:text-amber-300">1.57</span>
+                        </div>
+                        <input id="param-delta" type="range" min="0" max="6.28" step="0.05" value="1.57" class="w-full cursor-pointer">
+                    </div>
+
+                    <!-- 經典比例預設按鈕 -->
+                    <div class="pt-2 flex flex-wrap gap-2">
+                        <button type="button" onclick="setLissajous(1, 2, 1.57)" class="px-3 py-1.5 rounded-lg text-xs font-mono bg-paper-100 dark:bg-chalkboard-800 hover:bg-teal-100 dark:hover:bg-chalkboard-700 transition-colors">1:2 拋物線結</button>
+                        <button type="button" onclick="setLissajous(3, 4, 1.57)" class="px-3 py-1.5 rounded-lg text-xs font-mono bg-paper-100 dark:bg-chalkboard-800 hover:bg-teal-100 dark:hover:bg-chalkboard-700 transition-colors">3:4 經典結</button>
+                        <button type="button" onclick="setLissajous(5, 6, 0.78)" class="px-3 py-1.5 rounded-lg text-xs font-mono bg-paper-100 dark:bg-chalkboard-800 hover:bg-teal-100 dark:hover:bg-chalkboard-700 transition-colors">5:6 編織網</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. 聯絡與學術檔案連結 (Contact) -->
+        <section id="contact" class="scroll-mt-24">
+            <div class="bg-teal-900 dark:bg-chalkboard-900 rounded-3xl p-8 sm:p-12 text-stone-100 border border-teal-800 dark:border-chalkboard-700 shadow-lg text-center space-y-6">
+                <div class="space-y-3 max-w-xl mx-auto">
+                    <span class="font-mono text-xs text-amber-300 tracking-wider uppercase">Academic &amp; Collaboration</span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold">歡迎學術交流、研究討論或專案合作</h2>
+                    <p class="text-stone-300 text-sm sm:text-base leading-relaxed">
+                        如果你對數學建模、演算法設計或科學視覺化感興趣，歡迎透過電子信箱或下方的學術與開源平台與我聯繫。
+                    </p>
+                </div>
+
+                <!-- 複製信箱區塊 -->
+                <div class="flex justify-center">
+                    <div class="inline-flex items-center gap-3 bg-black/25 px-5 py-3 rounded-xl border border-white/15">
+                        <span id="email-text" class="font-mono text-sm sm:text-base text-amber-300">mei.math@example.com</span>
+                        <button type="button" onclick="copyEmail()" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-chalkboard-950 text-xs font-bold transition-colors">
+                            複製信箱
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 學術與社群連結 -->
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-2 font-mono text-xs">
+                    <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 transition-colors flex items-center gap-2">
+                        <span>GitHub</span>
+                    </a>
+                    <a href="https://scholar.google.com" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 transition-colors flex items-center gap-2">
+                        <span>Google Scholar</span>
+                    </a>
+                    <a href="https://orcid.org" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 transition-colors flex items-center gap-2">
+                        <span>ORCID</span>
+                    </a>
+                    <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 transition-colors flex items-center gap-2">
+                        <span>LinkedIn</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="border-t border-paper-200 dark:border-chalkboard-800 py-8 text-center text-xs font-mono text-slate-500 dark:text-stone-400">
+        <p>© <span id="year">2026</span> <span>Mei (黃美美)</span> · Q.E.D. ∎ · Hosted on GitHub Pages</p>
+    </footer>
+
+    <script>
+        // ==========================================
+        // 1. 基礎 UI 與提示訊息控制
+        // ==========================================
+        const htmlEl = document.documentElement;
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // localStorage 在隱私模式 / 嵌入式環境可能丟出例外，一律包 try/catch
+        const storage = {
+            get(key) { try { return localStorage.getItem(key); } catch (e) { return null; } },
+            set(key, val) { try { localStorage.setItem(key, val); } catch (e) { /* ignore */ } }
+        };
+
+        const yearEl = document.getElementById('year');
+        if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            if (!toast || !toastMsg) return;
+            toastMsg.textContent = msg;
+            toast.classList.remove('translate-y-10', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-10', 'opacity-0');
+            }, 3200);
+        }
+
+        function fallbackCopy(text) {
+            const tempInput = document.createElement('input');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            let ok = false;
+            try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+            document.body.removeChild(tempInput);
+            return ok;
+        }
+
+        async function copyEmail() {
+            const email = document.getElementById('email-text').innerText.trim();
+            let ok = false;
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(email);
+                    ok = true;
+                }
+            } catch (e) { ok = false; }
+            if (!ok) ok = fallbackCopy(email);
+            showToast(ok ? `已複製學術信箱：${email}` : `複製失敗，請手動複製：${email}`);
+        }
+
+        // 深色(經典黑板) / 淺色(論文紙張) 主題切換
+        const themeToggle = document.getElementById('theme-toggle');
+        if (storage.get('math-theme') === 'light') {
+            htmlEl.classList.remove('dark');
+        } else {
+            htmlEl.classList.add('dark');
+        }
+        if (themeToggle) {
+            themeToggle.addEventListener('click', () => {
+                htmlEl.classList.toggle('dark');
+                storage.set('math-theme', htmlEl.classList.contains('dark') ? 'dark' : 'light');
+            });
+        }
+
+        // 手機版選單控制
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        if (mobileMenuBtn && mobileMenu) {
+            mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+            mobileMenu.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+            });
+        }
+
+        // ==========================================
+        // 2. KaTeX 數學公式渲染與即時測試器
+        // ==========================================
+        function renderAllMath() {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        const latexInput = document.getElementById('latex-input');
+        const latexPreview = document.getElementById('latex-preview');
+
+        function updateLatexPreview() {
+            if (!latexInput || !latexPreview || typeof katex === 'undefined') return;
+            try {
+                katex.render(latexInput.value || '\\text{請輸入 LaTeX 公式}', latexPreview, {
+                    displayMode: true,
+                    throwOnError: false
+                });
+            } catch (e) {
+                latexPreview.textContent = e.message;
+            }
+        }
+
+        function setLatexPreset(tex) {
+            if (!latexInput) return;
+            latexInput.value = tex;
+            updateLatexPreview();
+        }
+
+        if (latexInput) latexInput.addEventListener('input', updateLatexPreview);
+
+        // ==========================================
+        // 3. Hero 背景動態數學幾何畫布 (費氏螺旋與極座標玫瑰線)
+        // ==========================================
+        const heroCanvas = document.getElementById('hero-math-canvas');
+        const heroCtx = heroCanvas ? heroCanvas.getContext('2d') : null;
+        let mouseX = 0.5, mouseY = 0.5;
+        let heroTime = 0;
+
+        window.addEventListener('mousemove', (e) => {
+            if (!heroCanvas) return;
+            const rect = heroCanvas.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                mouseX = (e.clientX - rect.left) / rect.width;
+                mouseY = (e.clientY - rect.top) / rect.height;
+            }
+        });
+
+        function resizeHeroCanvas() {
+            if (!heroCtx) return;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = heroCanvas.parentElement.getBoundingClientRect();
+            heroCanvas.width = rect.width * dpr;
+            heroCanvas.height = rect.height * dpr;
+            heroCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function drawHeroMath() {
+            const rect = heroCanvas.parentElement.getBoundingClientRect();
+            const w = rect.width;
+            const h = rect.height;
+            const isDark = htmlEl.classList.contains('dark');
+
+            heroCtx.clearRect(0, 0, w, h);
+            if (!reduceMotion) heroTime += 0.008;
+
+            const cx = w * 0.72 + (mouseX - 0.5) * 40;
+            const cy = h * 0.5 + (mouseY - 0.5) * 40;
+
+            // 同心幾何測量圓環
+            heroCtx.strokeStyle = isDark ? 'rgba(251, 191, 36, 0.08)' : 'rgba(15, 118, 110, 0.08)';
+            heroCtx.lineWidth = 1;
+            for (let r = 60; r <= 260; r += 50) {
+                heroCtx.beginPath();
+                heroCtx.arc(cx, cy, r, 0, Math.PI * 2);
+                heroCtx.stroke();
+            }
+
+            // 動態極座標玫瑰線 r = R * cos(k * θ + t)
+            const k = 5;
+            const maxR = Math.min(w, h) * 0.36;
+            heroCtx.beginPath();
+            heroCtx.strokeStyle = isDark ? 'rgba(251, 191, 36, 0.22)' : 'rgba(13, 148, 136, 0.20)';
+            heroCtx.lineWidth = 1.5;
+            for (let theta = 0; theta <= Math.PI * 2; theta += 0.02) {
+                const r = maxR * Math.cos(k * theta + heroTime) * (0.85 + 0.15 * Math.sin(heroTime * 1.5));
+                const x = cx + r * Math.cos(theta);
+                const y = cy + r * Math.sin(theta);
+                if (theta === 0) heroCtx.moveTo(x, y);
+                else heroCtx.lineTo(x, y);
+            }
+            heroCtx.closePath();
+            heroCtx.stroke();
+
+            // 對數黃金螺旋 (Logarithmic Golden Spiral)
+            heroCtx.beginPath();
+            heroCtx.strokeStyle = isDark ? 'rgba(45, 212, 191, 0.20)' : 'rgba(217, 119, 6, 0.18)';
+            heroCtx.lineWidth = 1.2;
+            const b = 0.3063489; // ln(phi) / (pi/2)
+            for (let t = 0; t < 16; t += 0.05) {
+                const r = 3.5 * Math.exp(b * t);
+                if (r > maxR * 1.3) break;
+                const angle = t + heroTime * 0.6;
+                const x = cx + r * Math.cos(angle);
+                const y = cy + r * Math.sin(angle);
+                if (t === 0) heroCtx.moveTo(x, y);
+                else heroCtx.lineTo(x, y);
+            }
+            heroCtx.stroke();
+
+            if (!reduceMotion) requestAnimationFrame(drawHeroMath);
+        }
+
+        // ==========================================
+        // 4. 互動幾何實驗室：利薩如曲線 (Lissajous Curve)
+        // ==========================================
+        const lissCanvas = document.getElementById('lissajous-canvas');
+        const lissCtx = lissCanvas ? lissCanvas.getContext('2d') : null;
+        const paramA = document.getElementById('param-a');
+        const paramB = document.getElementById('param-b');
+        const paramDelta = document.getElementById('param-delta');
+        let lissPhaseAnim = 0;
+
+        function setLissajous(a, b, delta) {
+            paramA.value = a;
+            paramB.value = b;
+            paramDelta.value = delta;
+            updateLissajousLabels();
+            if (reduceMotion) drawLissajous();
+        }
+
+        function updateLissajousLabels() {
+            document.getElementById('val-a').textContent = paramA.value;
+            document.getElementById('val-b').textContent = paramB.value;
+            document.getElementById('val-delta').textContent = Number(paramDelta.value).toFixed(2);
+        }
+
+        [paramA, paramB, paramDelta].forEach(el => {
+            if (!el) return;
+            el.addEventListener('input', () => {
+                updateLissajousLabels();
+                if (reduceMotion) drawLissajous();
+            });
+        });
+
+        function resizeLissCanvas() {
+            if (!lissCtx) return;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = lissCanvas.parentElement.getBoundingClientRect();
+            lissCanvas.width = rect.width * dpr;
+            lissCanvas.height = rect.height * dpr;
+            lissCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function drawLissajous() {
+            const rect = lissCanvas.parentElement.getBoundingClientRect();
+            const w = rect.width;
+            const h = rect.height;
+            const isDark = htmlEl.classList.contains('dark');
+
+            lissCtx.clearRect(0, 0, w, h);
+
+            // 座標軸十字線
+            lissCtx.strokeStyle = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.08)';
+            lissCtx.lineWidth = 1;
+            lissCtx.beginPath();
+            lissCtx.moveTo(w / 2, 16);
+            lissCtx.lineTo(w / 2, h - 16);
+            lissCtx.moveTo(16, h / 2);
+            lissCtx.lineTo(w - 16, h / 2);
+            lissCtx.stroke();
+
+            const a = parseFloat(paramA.value);
+            const b = parseFloat(paramB.value);
+            const delta = parseFloat(paramDelta.value);
+            const amp = Math.min(w, h) * 0.38;
+
+            // 完整曲線
+            lissCtx.beginPath();
+            lissCtx.strokeStyle = isDark ? '#fbbf24' : '#0f766e';
+            lissCtx.lineWidth = 2.2;
+            for (let t = 0; t <= Math.PI * 2 + 0.02; t += 0.01) {
+                const x = w / 2 + amp * Math.sin(a * t + delta);
+                const y = h / 2 + amp * Math.sin(b * t);
+                if (t === 0) lissCtx.moveTo(x, y);
+                else lissCtx.lineTo(x, y);
+            }
+            lissCtx.stroke();
+
+            // 沿曲線運動的追蹤質點
+            if (!reduceMotion) lissPhaseAnim += 0.02;
+            const px = w / 2 + amp * Math.sin(a * lissPhaseAnim + delta);
+            const py = h / 2 + amp * Math.sin(b * lissPhaseAnim);
+            lissCtx.beginPath();
+            lissCtx.fillStyle = isDark ? '#2dd4bf' : '#d97706';
+            lissCtx.arc(px, py, 5, 0, Math.PI * 2);
+            lissCtx.fill();
+
+            if (!reduceMotion) requestAnimationFrame(drawLissajous);
+        }
+
+        // ==========================================
+        // 5. 視窗載入與縮放初始化
+        // ==========================================
+        window.addEventListener('resize', () => {
+            resizeHeroCanvas();
+            resizeLissCanvas();
+            if (reduceMotion) { if (heroCtx) drawHeroMath(); if (lissCtx) drawLissajous(); }
+        });
+
+        window.addEventListener('load', () => {
+            renderAllMath();
+            updateLatexPreview();
+            if (paramA && paramB && paramDelta) updateLissajousLabels();
+            resizeHeroCanvas();
+            resizeLissCanvas();
+            if (heroCtx) drawHeroMath();
+            if (lissCtx && paramA) drawLissajous();
+        });
+    </script>
+</body>
+</html>
